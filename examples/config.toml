@@ -1,0 +1,51 @@
+# subjectq pacing configuration example
+# Copy to ~/.config/subjectq/config.toml (or set SUBJECTQ_CONFIG)
+# Loaded by the Grok Bot scheduler and optionally consulted by the CLI.
+
+[pacing]
+# Baseline defaults (adjusted for sustainable cadence + token awareness)
+max_per_day = 2
+max_per_week = 10
+min_interval_hours = 6
+quiet_hours = [22, 23, 0, 1, 2, 3, 4, 5, 6]  # no posts in these hours (local)
+prefer_hours = [8, 9, 10, 11, 14, 15, 16]    # preferred posting windows
+
+# Optional rough token budget (consumed by scheduler; not enforced by CLI yet)
+estimated_tokens_per_howto = 1800
+estimated_tokens_per_news = 900
+daily_token_budget = 4000
+
+# Keyword / match rules (applied in order; first match wins or all applied as overrides)
+# Matching can look at title, series name, category, subject_type, notes, or future tags.
+
+[[rules]]
+name = "urgent-security"
+match_keywords = ["CVE", "critical", "advisory", "RCE", "zero-day"]
+match_priority = "high"
+max_per_day = 3          # allow one extra for true urgency
+prefer_immediate = true
+min_interval_hours = 2
+
+[[rules]]
+name = "news-items"
+match_type = "news"
+prefer_hours = [8, 9, 10]
+max_per_day = 1
+
+[[rules]]
+name = "beginner-series"
+match_series_contains = ["Beginner"]
+max_per_week = 4
+min_interval_hours = 12
+
+[[rules]]
+name = "deep-dive-series"
+match_series_contains = ["Fundamentals", "Intermediate", "Performance", "Machine Learning"]
+max_per_day = 1
+prefer_hours = [14, 15, 16]
+
+[[rules]]
+name = "default-fallback"
+# no match fields → applies when nothing else matches
+max_per_day = 2
+min_interval_hours = 6
