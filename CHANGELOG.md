@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Real example pacing config at `examples/config.toml` (2/day baseline, quiet hours, keyword rules, rough token estimates).
 - Schema sketch in ROADMAP for pacing metadata columns (`scheduled_at`, `earliest_at`, `estimated_tokens`, `tags`, plus a `pacing_state` table).
 - ROADMAP: urgent/priority subjects can target specific endpoints (X, Instagram, Facebook, TikTok, Substack, etc.); schema sketch includes an `endpoints` column.
+- `--endpoints` flag on `subjectq add` with strict validation against an allow-list (x, instagram, facebook, tiktok, substack, linkedin, youtube, threads, bluesky, mastodon). Invalid values raise a clear error. Values are normalized and stored.
 
 ## [0.1.0] - 2026-12-22
 
