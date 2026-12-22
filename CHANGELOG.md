@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ROADMAP `__future__` section covering GUI/browser queue views, Grok Bots team workflow, and post-timing controls mindful of token spend.
 - README section describing how a team of Grok Bots ingests the queue and schedules posts.
 - ROADMAP refined: baseline series pacing of 2 posts per day, plus config-file mechanism for more complex plans with keyword-based granular timings.
+- Real example pacing config at `examples/config.toml` (2/day baseline, quiet hours, keyword rules, rough token estimates).
+- Schema sketch in ROADMAP for pacing metadata columns (`scheduled_at`, `earliest_at`, `estimated_tokens`, `tags`, plus a `pacing_state` table).
 
 ## [0.1.0] - 2026-12-22
 
