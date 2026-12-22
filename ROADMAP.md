@@ -8,6 +8,7 @@ High-level planned work. Concrete tasks will be tracked in GitHub Issues.
 - Better series management (edit, delete, reorder parts).
 - `subjectq next --count N` and batch mark-used.
 - Config file for default DB path and preferences.
+- Basic pacing support: default maximum of 2 posts per day (configurable).
 
 ## Intake channels (later)
 
@@ -32,7 +33,7 @@ High-level planned work. Concrete tasks will be tracked in GitHub Issues.
 - GUI or simple browser view of the queue and scheduled topics (e.g. a local web UI or TUI with schedule calendar).
 - Visual schedule of upcoming posts with drag-and-drop reordering.
 - Integration points for a team of Grok Bots that ingest the queue, generate content, and schedule posts.
-- Post-timing / cadence controls mindful of token spend: spread series across days or weeks, respect daily/weekly token budgets, avoid burst posting, support quiet hours or preferred posting windows.
+- Post-timing / cadence controls mindful of token spend.
 - Beginner vs intermediate series variants, plus targeted deep-dive series (Python ML, Rust performance & safety, Lua Excel scripting, TypeScript web/API, etc.).
 - Series tagging, prerequisites, and difficulty levels.
 - Export of a full schedule (with estimated token cost per post) for external schedulers.
@@ -41,16 +42,41 @@ High-level planned work. Concrete tasks will be tracked in GitHub Issues.
 
 In practice, a team of Grok Bots ingests this queue. One or more bots pull the next subject(s), generate the actual post content (slides, video scripts, threads, etc.) with citations, then hand off to a scheduler bot that respects timing rules and token budgets. The CLI remains the source of truth for what should be posted; the bots handle generation and delivery.
 
-### Thoughts on post-timing control and token spend
+### Post-timing and token-spend controls
 
-Spreading the queue is prudent. A pure priority queue can dump many high-priority items in a short window and burn tokens quickly. Useful controls:
+**Baseline**: series pacing defaults to a maximum of **two posts per day**. This keeps a steady, sustainable cadence that avoids feed flooding and uncontrolled token burn while still allowing high-priority items to surface quickly.
 
-- Minimum interval between posts (e.g. no more than N per day).
-- Series pacing (do not emit more than 1–2 parts of the same series per week).
-- Daily/weekly token budget caps (estimated tokens per subject type).
-- Preferred windows (e.g. weekday mornings) and quiet periods.
-- Soft “drip” mode that releases the next item only after the previous one has been marked used and a delay has elapsed.
+**Configuration file** for more complex scheduling plans (e.g. `~/.config/subjectq/config.toml` or YAML):
 
-These can start as simple config flags or columns in the database and later become first-class scheduler rules consumed by the Grok Bot team.
+- Global daily/weekly caps
+- Per-series overrides
+- **Keyword-based granular timings** — rules that match on title, series name, category, type, or tags:
+  - `"CVE"` or `priority = high` → allow immediate / same-day
+  - `"news"` → prefer morning windows
+  - series containing `"Beginner"` → space further apart
+  - quiet hours, preferred days, minimum interval between matching items
+
+Example sketch (illustrative only):
+
+```toml
+[pacing]
+max_per_day = 2
+min_interval_hours = 4
+
+[[rules]]
+match_keywords = ["CVE", "critical", "advisory"]
+max_per_day = 4
+prefer_immediate = true
+
+[[rules]]
+match_series_contains = ["Beginner"]
+max_per_week = 3
+
+[[rules]]
+match_type = "news"
+prefer_hours = [8, 9, 10]
+```
+
+These rules are intended to be read by the Grok Bot scheduler (and optionally enforced or suggested by the CLI when exporting a schedule). Start simple (global max_per_day) and grow the config as needed. Token budget estimates can be layered on later as another rule dimension.
 
 Guiding principles remain the same as the initial design: security-first, small focused modules, and clear documentation.
