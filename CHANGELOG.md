@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ROADMAP refined: baseline series pacing of 2 posts per day, plus config-file mechanism for more complex plans with keyword-based granular timings.
 - Real example pacing config at `examples/config.toml` (2/day baseline, quiet hours, keyword rules, rough token estimates).
 - Schema sketch in ROADMAP for pacing metadata columns (`scheduled_at`, `earliest_at`, `estimated_tokens`, `tags`, plus a `pacing_state` table).
+- ROADMAP: urgent/priority subjects can target specific endpoints (X, Instagram, Facebook, TikTok, Substack, etc.); schema sketch includes an `endpoints` column.
 
 ## [0.1.0] - 2026-12-22
 
