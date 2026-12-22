@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Expanded seed series: beginner and intermediate variants plus targeted deep-dives (Python for ML, Rust performance/type/memory safety, Lua for Excel scripting, TypeScript website and API examples).
 - ROADMAP `__future__` section covering GUI/browser queue views, Grok Bots team workflow, and post-timing controls mindful of token spend.
 - README section describing how a team of Grok Bots ingests the queue and schedules posts.
+- ROADMAP refined: baseline series pacing of 2 posts per day, plus config-file mechanism for more complex plans with keyword-based granular timings.
 
 ## [0.1.0] - 2026-12-22
 
