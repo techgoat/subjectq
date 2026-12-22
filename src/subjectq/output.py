@@ -36,6 +36,8 @@ def render_subject(subject: dict[str, Any]) -> None:
     console.print(f"Series: {subject['series_name']} (Part {subject['part_number']} of {subject['total_parts']})")
     console.print(f"Title: {subject['title']}")
     console.print(f"Type: {subject['subject_type']}  Priority: {subject['priority']}")
+    if subject.get("endpoints"):
+        console.print(f"Endpoints: {subject['endpoints']}")
     if subject.get("outline"):
         console.print(f"Outline: {subject['outline']}")
     if subject.get("links"):
@@ -56,6 +58,8 @@ def to_markdown(subjects: list[dict[str, Any]]) -> str:
         lines.append(f"## {s['series_name']} — Part {s['part_number']} of {s['total_parts']}")
         lines.append(f"**{s['title']}**  \n")
         lines.append(f"*Type:* {s['subject_type']} | *Priority:* {s['priority']}\n")
+        if s.get("endpoints"):
+            lines.append(f"*Endpoints:* {s['endpoints']}\n")
         if s.get("outline"):
             lines.append(f"{s['outline']}\n")
         if s.get("links"):
