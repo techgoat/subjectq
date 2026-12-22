@@ -44,39 +44,48 @@ In practice, a team of Grok Bots ingests this queue. One or more bots pull the n
 
 ### Post-timing and token-spend controls
 
-**Baseline**: series pacing defaults to a maximum of **two posts per day**. This keeps a steady, sustainable cadence that avoids feed flooding and uncontrolled token burn while still allowing high-priority items to surface quickly.
+**Baseline defaults** (adjustable via config):
 
-**Configuration file** for more complex scheduling plans (e.g. `~/.config/subjectq/config.toml` or YAML):
+- Maximum **2 posts per day**
+- Maximum **10 posts per week**
+- Minimum **6 hours** between posts
+- Quiet hours: 22:00–06:00
+- Preferred windows: 08:00–11:00 and 14:00–16:00
 
-- Global daily/weekly caps
-- Per-series overrides
-- **Keyword-based granular timings** — rules that match on title, series name, category, type, or tags:
-  - `"CVE"` or `priority = high` → allow immediate / same-day
-  - `"news"` → prefer morning windows
-  - series containing `"Beginner"` → space further apart
-  - quiet hours, preferred days, minimum interval between matching items
+A real example lives at [`examples/config.toml`](examples/config.toml). Copy it to `~/.config/subjectq/config.toml` (or point `SUBJECTQ_CONFIG` at it). The Grok Bot scheduler (and later the CLI) reads this file for keyword-based overrides.
 
-Example sketch (illustrative only):
+### Schema sketch for pacing metadata
 
-```toml
-[pacing]
-max_per_day = 2
-min_interval_hours = 4
+These columns are **not yet in the live schema**; they are the planned additions when pacing is implemented. They can live on `subjects` (per-item overrides) and/or a new `pacing_state` table.
 
-[[rules]]
-match_keywords = ["CVE", "critical", "advisory"]
-max_per_day = 4
-prefer_immediate = true
+```sql
+-- Optional columns on subjects (or a side table)
+ALTER TABLE subjects ADD COLUMN scheduled_at TEXT;          -- ISO timestamp when it should go out
+ALTER TABLE subjects ADD COLUMN earliest_at TEXT;           -- do not release before this
+ALTER TABLE subjects ADD COLUMN pacing_rule TEXT;           -- which config rule matched
+ALTER TABLE subjects ADD COLUMN estimated_tokens INTEGER;   -- rough cost for the scheduler
+ALTER TABLE subjects ADD COLUMN tags TEXT;                  -- comma-separated or JSON for keyword matching
 
-[[rules]]
-match_series_contains = ["Beginner"]
-max_per_week = 3
-
-[[rules]]
-match_type = "news"
-prefer_hours = [8, 9, 10]
+-- Lightweight state table the scheduler can update
+CREATE TABLE IF NOT EXISTS pacing_state (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    last_post_at TEXT,
+    posts_today INTEGER DEFAULT 0,
+    posts_this_week INTEGER DEFAULT 0,
+    tokens_today INTEGER DEFAULT 0,
+    day_key TEXT,          -- YYYY-MM-DD of the counters
+    week_key TEXT
+);
 ```
 
-These rules are intended to be read by the Grok Bot scheduler (and optionally enforced or suggested by the CLI when exporting a schedule). Start simple (global max_per_day) and grow the config as needed. Token budget estimates can be layered on later as another rule dimension.
+The scheduler bot would:
+
+1. Load `config.toml`
+2. Look at pending subjects (priority order)
+3. Apply matching rules + current `pacing_state`
+4. Decide the next eligible subject and its `scheduled_at`
+5. Update state after a post is marked used
+
+This keeps the core queue simple while giving the bots the metadata they need for granular, token-aware timing.
 
 Guiding principles remain the same as the initial design: security-first, small focused modules, and clear documentation.
