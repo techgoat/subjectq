@@ -1,0 +1,12 @@
+site_name: subjectq
+theme:
+  name: material
+nav:
+  - Home: index.md
+  - Architecture: architecture.md
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
