@@ -3,6 +3,8 @@
 Each series has a planned total_parts. Individual subjects are representative
 outlines that can be refined later. Programming series aim for 10-20 howto
 items plus 5-10 news items.
+
+Includes beginner and intermediate variants plus targeted deep-dive series.
 """
 
 from __future__ import annotations
@@ -29,7 +31,7 @@ def _add(name: str, category: str, total: int, desc: str, items: list[dict]) -> 
     SEED_SERIES.append((series, subjects))
 
 
-# --- Programming Fundamentals ---
+# --- Programming Fundamentals (existing core series kept) ---
 _add(
     "Python Fundamentals",
     "programming",
@@ -55,6 +57,63 @@ _add(
 )
 
 _add(
+    "Python Beginner",
+    "programming",
+    8,
+    "Gentle introduction to Python for absolute beginners.",
+    [
+        {"title": "Installing Python and running your first script"},
+        {"title": "Variables and basic math"},
+        {"title": "Strings and printing"},
+        {"title": "If statements"},
+        {"title": "For loops"},
+        {"title": "Lists"},
+        {"title": "Simple functions"},
+        {"title": "Further reading for beginners", "type": "other"},
+    ],
+)
+
+_add(
+    "Python Intermediate",
+    "programming",
+    10,
+    "Next steps after fundamentals: more idiomatic and practical Python.",
+    [
+        {"title": "Generators and iterators"},
+        {"title": "Context managers in depth"},
+        {"title": "Decorators overview"},
+        {"title": "Working with APIs (requests / httpx)"},
+        {"title": "Data classes vs Pydantic"},
+        {"title": "Logging best practices"},
+        {"title": "Packaging a small library"},
+        {"title": "News: typing improvements", "type": "news"},
+        {"title": "News: packaging tools comparison", "type": "news"},
+        {"title": "Further reading", "type": "other"},
+    ],
+)
+
+_add(
+    "Python for Machine Learning",
+    "programming",
+    12,
+    "Targeted series on using Python for ML workflows (without heavy math).",
+    [
+        {"title": "NumPy basics for data"},
+        {"title": "Pandas for tabular data"},
+        {"title": "Visualizing with matplotlib / seaborn"},
+        {"title": "Scikit-learn pipelines overview"},
+        {"title": "Train/test splits and evaluation"},
+        {"title": "Feature engineering ideas"},
+        {"title": "Saving and loading models"},
+        {"title": "Using Hugging Face transformers (intro)"},
+        {"title": "News: recent ML library releases", "type": "news"},
+        {"title": "News: local ML with smaller models", "type": "news"},
+        {"title": "Further reading", "links": "https://scikit-learn.org/stable/"},
+        {"title": "Series wrap-up"},
+    ],
+)
+
+_add(
     "Rust Fundamentals",
     "programming",
     12,
@@ -72,6 +131,42 @@ _add(
         {"title": "News: Recent Rust releases and edition changes", "type": "news"},
         {"title": "News: Popular crates for systems work", "type": "news"},
         {"title": "Further reading", "type": "other", "links": "https://doc.rust-lang.org/book/"},
+    ],
+)
+
+_add(
+    "Rust Beginner",
+    "programming",
+    8,
+    "Gentle entry into Rust for people coming from other languages.",
+    [
+        {"title": "Installing Rust and cargo"},
+        {"title": "Hello world and basic syntax"},
+        {"title": "Variables and mutability"},
+        {"title": "Functions"},
+        {"title": "Ownership explained simply"},
+        {"title": "Structs"},
+        {"title": "Enums"},
+        {"title": "Further reading", "type": "other"},
+    ],
+)
+
+_add(
+    "Rust Performance, Type and Memory Safety",
+    "programming",
+    10,
+    "Targeted series on why Rust is fast and safe.",
+    [
+        {"title": "Zero-cost abstractions"},
+        {"title": "Memory safety without GC"},
+        {"title": "Borrow checker in practice"},
+        {"title": "Unsafe blocks and when they are needed"},
+        {"title": "Profiling Rust code"},
+        {"title": "Common performance pitfalls"},
+        {"title": "News: recent compiler improvements", "type": "news"},
+        {"title": "News: Rust in production systems", "type": "news"},
+        {"title": "Further reading", "links": "https://doc.rust-lang.org/nomicon/"},
+        {"title": "Series wrap-up"},
     ],
 )
 
@@ -95,6 +190,23 @@ _add(
 )
 
 _add(
+    "Lua for Excel Scripting",
+    "programming",
+    8,
+    "Targeted series on using Lua (or Lua-compatible) for Excel automation and scripting.",
+    [
+        {"title": "Why Lua-style scripting for spreadsheets"},
+        {"title": "Basic table and cell access patterns"},
+        {"title": "Writing simple formulas in script"},
+        {"title": "Looping over ranges"},
+        {"title": "Error handling in spreadsheet scripts"},
+        {"title": "News: spreadsheet automation tools", "type": "news"},
+        {"title": "Further reading"},
+        {"title": "Series wrap-up"},
+    ],
+)
+
+_add(
     "TypeScript Fundamentals",
     "programming",
     12,
@@ -112,6 +224,25 @@ _add(
         {"title": "News: Popular TS libraries", "type": "news"},
         {"title": "Strict mode benefits"},
         {"title": "Further reading", "links": "https://www.typescriptlang.org/docs/"},
+    ],
+)
+
+_add(
+    "TypeScript Website and API Examples",
+    "programming",
+    10,
+    "Targeted series showing TypeScript for web front-ends and APIs.",
+    [
+        {"title": "Setting up a TS + Vite project"},
+        {"title": "Typing React components (or vanilla)"},
+        {"title": "Fetching data with typed responses"},
+        {"title": "Building a simple REST API with Express/Fastify + TS"},
+        {"title": "Validation with Zod or similar"},
+        {"title": "Error handling patterns"},
+        {"title": "News: popular full-stack TS stacks", "type": "news"},
+        {"title": "News: type-safe API tools", "type": "news"},
+        {"title": "Further reading"},
+        {"title": "Series wrap-up"},
     ],
 )
 
