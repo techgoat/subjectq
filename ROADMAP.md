@@ -37,6 +37,7 @@ High-level planned work. Concrete tasks will be tracked in GitHub Issues.
 - Beginner vs intermediate series variants, plus targeted deep-dive series (Python ML, Rust performance & safety, Lua Excel scripting, TypeScript web/API, etc.).
 - Series tagging, prerequisites, and difficulty levels.
 - Export of a full schedule (with estimated token cost per post) for external schedulers.
+- **Endpoint targeting** for urgent or high-priority subjects: allow a subject to specify one or more destination platforms (X, Instagram, Facebook, TikTok, Substack, LinkedIn, YouTube, etc.) so the Grok Bot team can route generation and scheduling accordingly.
 
 ## Notes on usage in this environment
 
@@ -65,6 +66,7 @@ ALTER TABLE subjects ADD COLUMN earliest_at TEXT;           -- do not release be
 ALTER TABLE subjects ADD COLUMN pacing_rule TEXT;           -- which config rule matched
 ALTER TABLE subjects ADD COLUMN estimated_tokens INTEGER;   -- rough cost for the scheduler
 ALTER TABLE subjects ADD COLUMN tags TEXT;                  -- comma-separated or JSON for keyword matching
+ALTER TABLE subjects ADD COLUMN endpoints TEXT;             -- comma-separated or JSON list of target platforms (X, Instagram, TikTok, Substack, …)
 
 -- Lightweight state table the scheduler can update
 CREATE TABLE IF NOT EXISTS pacing_state (
@@ -84,8 +86,9 @@ The scheduler bot would:
 2. Look at pending subjects (priority order)
 3. Apply matching rules + current `pacing_state`
 4. Decide the next eligible subject and its `scheduled_at`
-5. Update state after a post is marked used
+5. Route generation/scheduling to the platforms listed in `endpoints` (or a sensible default if empty)
+6. Update state after a post is marked used
 
-This keeps the core queue simple while giving the bots the metadata they need for granular, token-aware timing.
+This keeps the core queue simple while giving the bots the metadata they need for granular, token-aware timing and multi-platform delivery.
 
 Guiding principles remain the same as the initial design: security-first, small focused modules, and clear documentation.
