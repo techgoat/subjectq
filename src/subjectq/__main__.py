@@ -12,7 +12,7 @@ from pathlib import Path
 
 from subjectq import __version__
 from subjectq.db import connect, get_next_subject, insert_series, insert_subject, list_series, mark_used
-from subjectq.models import Series, Subject
+from subjectq.models import Series, Subject, normalize_endpoints
 from subjectq.output import render_series_table, render_subject, to_json, to_markdown
 from subjectq.seed import load_seeds
 
@@ -56,6 +56,13 @@ def cmd_next(args: argparse.Namespace) -> None:
 
 def cmd_add(args: argparse.Namespace) -> None:
     """Add a single subject (creates series if needed for simple cases)."""
+    # Validate endpoints early so the user gets a clear error before DB work
+    try:
+        endpoints = normalize_endpoints(args.endpoints)
+    except ValueError as exc:
+        logger.error("%s", exc)
+        sys.exit(2)
+
     conn = connect()
     # For prototype: require existing series or create a one-off
     row = conn.execute("SELECT id, total_parts FROM series WHERE name = ?", (args.series,)).fetchone()
@@ -78,9 +85,12 @@ def cmd_add(args: argparse.Namespace) -> None:
         notes=args.notes or "",
         links=args.links or "",
         outline=args.outline or "",
+        endpoints=endpoints,
     )
     insert_subject(conn, subject)
     print(f"Added subject to series '{args.series}' (part {part} of {total})")
+    if endpoints:
+        print(f"  Endpoints: {endpoints}")
 
 
 def cmd_export(args: argparse.Namespace) -> None:
@@ -142,6 +152,11 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--notes")
     sp.add_argument("--links")
     sp.add_argument("--outline")
+    sp.add_argument(
+        "--endpoints",
+        help="Comma-separated target platforms (e.g. X,Instagram,TikTok). "
+             "Allowed: x, instagram, facebook, tiktok, substack, linkedin, youtube, threads, bluesky, mastodon",
+    )
     sp.set_defaults(func=cmd_add)
 
     sp = sub.add_parser("export", help="Export next N subjects")
