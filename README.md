@@ -21,6 +21,10 @@ It maintains series of related content (e.g., "Python Fundamentals — Part 3 of
 - Input validation, parameterized queries, logging (no secrets in logs)
 - Modeled on the structure and standards of [techgoat/linfo](https://github.com/techgoat/linfo)
 
+## How it is used (Grok Bots team)
+
+In this environment a team of Grok Bots ingests the queue. One or more bots pull the next subject(s), generate the actual post content (slides, video scripts, threads, etc.) with citations and further-reading links, then hand the finished material to a scheduler bot. The scheduler respects timing rules and token budgets so posts are spread out rather than dumped in a burst. The CLI remains the source of truth for what should be posted; the bots handle generation and delivery.
+
 ## Installation as a uv tool (recommended)
 
 ```bash
