@@ -10,7 +10,7 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
-from subjectq.models import Series, Subject
+from subjectq.models import Series, Subject, normalize_endpoints
 
 logger = logging.getLogger(__name__)
 
@@ -62,6 +62,7 @@ def _ensure_schema(conn: sqlite3.Connection) -> None:
             priority TEXT DEFAULT 'normal',
             status TEXT DEFAULT 'pending',
             notes TEXT,
+            endpoints TEXT DEFAULT '',
             created TEXT DEFAULT CURRENT_TIMESTAMP,
             UNIQUE(series_id, part_number)
         );
@@ -70,6 +71,13 @@ def _ensure_schema(conn: sqlite3.Connection) -> None:
             ON subjects(priority DESC, status, series_id, part_number);
         """
     )
+    # Lightweight migration for existing DBs that pre-date the endpoints column
+    try:
+        conn.execute("ALTER TABLE subjects ADD COLUMN endpoints TEXT DEFAULT ''")
+        conn.commit()
+    except sqlite3.OperationalError:
+        # Column already exists
+        pass
     conn.commit()
 
 
@@ -89,17 +97,19 @@ def insert_series(conn: sqlite3.Connection, series: Series) -> int:
 
 
 def insert_subject(conn: sqlite3.Connection, subject: Subject) -> int:
-    """Insert a subject. Validates basic constraints."""
+    """Insert a subject. Validates basic constraints including endpoints."""
     if not subject.title or len(subject.title) > 300:
         raise ValueError("Title must be 1-300 characters")
     if subject.priority not in ("normal", "high"):
         raise ValueError("Priority must be 'normal' or 'high'")
+    # Re-validate endpoints (idempotent if already normalized)
+    subject.endpoints = normalize_endpoints(subject.endpoints)
     cur = conn.execute(
         """
         INSERT INTO subjects (
             series_id, part_number, title, subject_type, outline, links,
-            priority, status, notes
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            priority, status, notes, endpoints
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             subject.series_id,
@@ -111,6 +121,7 @@ def insert_subject(conn: sqlite3.Connection, subject: Subject) -> int:
             subject.priority,
             subject.status,
             subject.notes,
+            subject.endpoints,
         ),
     )
     conn.commit()
